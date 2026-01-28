@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>8-sinf Olimpiada Testi</title>
+<style>
+body{
+    font-family: Arial;
+    background:#121212;
+    color:#f0f0f0;
+    margin:0;
+    padding:0;
+    text-align:center;
+}
+header{
+    background:#1e90ff;
+    color:white;
+    padding:20px;
+}
+header a{
+    color:yellow;
+    text-decoration:none;
+    font-weight:bold;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:#1f1f1f;
+    padding:30px;
+    margin-top:20px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+button{
+    padding:10px 20px;
+    margin:8px;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+    background:#1e90ff;
+    color:white;
+}
+button:hover{
+    background:#104e8b;
+}
+.hidden{display:none;}
+#feedback{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+footer{
+    margin-top:20px;
+    padding:10px;
+    background:#1f1f1f;
+    color:#ccc;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📘 8-sinf Olimpiada Testi</h1>
+    <p>Ko‘proq savollar uchun Telegram botimiz: <a href="https://t.me/informatikavaatbot" target="_blank">https://t.me/informatikavaatbot</a></p>
+</header>
+
+<div class="container" id="menu">
+    <h2>Fanni tanlang:</h2>
+    <button onclick="start('math')">📐 Matematika</button>
+    <button onclick="start('info')">💻 Informatika</button>
+    <button onclick="start('science')">🌱 Tabiiy fan</button>
+</div>
+
+<div class="container hidden" id="test">
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <p>Savol: <span id="count"></span>/15</p>
+    <div id="feedback"></div>
+</div>
+
+<div class="container hidden" id="result">
+    <h2>Natija</h2>
+    <p id="score"></p>
+    <p id="praise"></p>
+    <button onclick="location.reload()">🔁 Qayta boshlash</button>
+</div>
+
+<footer>
+    Muallif: Hasanov Bekzod <br>
+    Bu sayt testlar orqali bilimlaringizni oshirishga yordam beradi va sizni olimpiadaga tayyorlaydi.
+</footer>
+
+<script>
+let qIndex = 0;
+let correct = 0;
+let currentTest = [];
+
+const praiseWords = [
+    "Ajoyib ish! 🎉",
+    "Zo‘r natija! 👏",
+    "Sen haqiqiy olimpiadachi! 🏆",
+    "Maqtovga loyiq! 🌟",
+    "Super! Davom et! 💪"
+];
+
+const tests = {
+math: [
+{q:"x + 7 = 15. x nechaga teng?", a:["6","7","8","9"], c:2},
+{q:"2, 4, 8, 16, ?", a:["24","30","32","34"], c:2},
+{q:"3x = 27. x = ?", a:["6","7","8","9"], c:3},
+{q:"Qaysi biri tub son?", a:["9","15","17","21"], c:2},
+{q:"a=4 bo‘lsa, 2a² nechaga teng?", a:["16","24","32","64"], c:2},
+{q:"Kvadrati 49 bo‘lgan son?", a:["6","7","8","9"], c:1},
+{q:"5x−10=15. x=?", a:["3","4","5","6"], c:3},
+{q:"1,4,9,16, ?", a:["20","24","25","36"], c:2},
+{q:"Eng kichik juft tub son?", a:["1","2","3","5"], c:1},
+{q:"x=3 bo‘lsa, x³ nechaga teng?", a:["9","18","27","81"], c:2},
+{q:"15 ÷ 3 + 2 = ?", a:["5","7","8","10"], c:1},
+{q:"8 × 7 − 10 = ?", a:["46","50","56","54"], c:0},
+{q:"36 ÷ 6 + 4 = ?", a:["8","10","12","9"], c:2},
+{q:"12 − 5 × 2 = ?", a:["2","5","10","7"], c:3},
+{q:"5² − 8 = ?", a:["15","17","20","25"], c:0}
+],
+info: [
+{q:"HTML nimaning qisqartmasi?", a:["Hyper Text Markup Language","High Text Machine","Home Tool","None"], c:0},
+{q:"Scratch’da dastur qaysi blok bilan boshlanadi?", a:["forever","repeat","when green flag clicked","move"], c:2},
+{q:"Excel formulasi nimadan boshlanadi?", a:["+",":","=",";"], c:2},
+{q:"Rasm qo‘yish tegi qaysi?", a:["<p>","<a>","<br>","<img>"], c:3},
+{q:"=SUM(A1:A5) nima qiladi?", a:["O‘rtacha","Yig‘indi","Eng katta","Eng kichik"], c:1},
+{q:"Scratch’da cheksiz takrorlash bloki?", a:["repeat","if","forever","wait"], c:2},
+{q:"<br> tegi nima qiladi?", a:["Rasm","Yangi qator","Sarlavha","Link"], c:1},
+{q:"Excel nima uchun?", a:["Rasm chizish","Hisoblash","Video","O‘yin"], c:1},
+{q:"<a> tegi vazifasi?", a:["Rasm","Matn","Link","Jadval"], c:2},
+{q:"Scratch bu — ?", a:["O‘yin","Grafik muharrir","Dasturlash muhiti","Brauzer"], c:2},
+{q:"Excel =AVERAGE(A1:A5) nima qiladi?", a:["Eng katta","O‘rtacha","Yig‘indi","Eng kichik"], c:1},
+{q:"Kompyuter xotirasi nima?", a:["Saqlash joyi","Hisoblash","Rasm chizish","O‘yin"], c:0},
+{q:"Internet nima?", a:["Tarmoqlar to‘plami","Programma","Dastur","O‘yin"], c:0},
+{q:"Brauzer nima?", a:["Internet ko‘ruvchi","Excel","Scratch","O‘yin"], c:0},
+{q:"Algoritm nima?", a:["Masala yechimi bosqichlari","Rasm","Excel","Scratch"], c:0}
+],
+science: [
+{q:"Suv formulasi?", a:["CO2","O2","H2O","NaCl"], c:2},
+{q:"Quyosh nima?", a:["Sayyora","Yulduz","Oy","Kometа"], c:1},
+{q:"O‘simliklar nimada oziqlanadi?", a:["Kislorod","Fotosintez","Suv","Tuproq"], c:1},
+{q:"Yerning yo‘ldoshi?", a:["Quyosh","Mars","Oy","Yulduz"], c:2},
+{q:"Suv qachon qaynaydi?", a:["50°C","80°C","100°C","120°C"], c:2},
+{q:"Odam yuragi vazifasi?", a:["Nafas","Qonni haydash","Ovqat","Harakat"], c:1},
+{q:"Qattiq holat misoli?", a:["Suv","Bug‘","Muz","Havo"], c:2},
+{q:"Kislorod formulasi?", a:["O","O2","CO2","H2"], c:1},
+{q:"Kun va tun nimadan?", a:["Oy","Yer aylanishi","Quyosh","Bulut"], c:1},
+{q:"Tabiatni asrash nima uchun kerak?", a:["Shart emas","Kelajak uchun","Faqat hayvonlar","Faqat o‘simliklar"], c:1},
+{q:"Gaz holat misoli?", a:["Muz","Havo","Suv","Yog‘"], c:1},
+{q:"Hayvonlar nimada nafas oladi?", a:["Tuproq","Suv","Havo","Quyosh"], c:2},
+{q:"Fotosintez nima?", a:["Oziq olish jarayoni","Havo","Yurak","O‘simlik ovqatlanishi"], c:3},
+{q:"Yer sayyorami?", a:["Ha","Yo‘q","Faqat Oy","Faqat Quyosh"], c:0},
+{q:"Odamning sezgi a’zolari nechta?", a:["3","4","5","6"], c:2}
+]
+};
+
+function start(type){
+    currentTest = tests[type];
+    qIndex = 0;
+    correct = 0;
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("test").classList.remove("hidden");
+    document.getElementById("feedback").innerText="";
+    show();
+}
+
+function show(){
+    if(qIndex >= currentTest.length){
+        document.getElementById("test").classList.add("hidden");
+        document.getElementById("result").classList.remove("hidden");
+        let percent = Math.round((correct/currentTest.length)*100);
+        document.getElementById("score").innerText = 
+            `To‘g‘ri javoblar: ${correct} / ${currentTest.length}  (${percent}%)`;
+        let praise = praiseWords[Math.floor(Math.random()*praiseWords.length)];
+        document.getElementById("praise").innerText = praise;
+        return;
+    }
+    let q = currentTest[qIndex];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("count").innerText = qIndex+1;
+    let html="";
+    q.a.forEach((v,i)=>{
+        html+=`<button onclick="check(${i})">${v}</button><br>`;
+    });
+    document.getElementById("answers").innerHTML=html;
+    document.getElementById("feedback").innerText="";
+}
+
+function check(i){
+    let q = currentTest[qIndex];
+    if(i===q.c){
+        correct++;
+        document.getElementById("feedback").innerText="✅ To‘g‘ri!";
+    } else {
+        document.getElementById("feedback").innerText=`❌ Noto‘g‘ri! To‘g‘ri javob: ${q.a[q.c]}`;
+    }
+    qIndex++;
+    setTimeout(show, 1000);
+}
+</script>
+
+</body>
+</html>
